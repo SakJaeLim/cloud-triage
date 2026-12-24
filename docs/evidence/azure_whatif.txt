@@ -1,0 +1,47 @@
+az deployment sub what-if  2026-12-24 01:29 KST
+만들지 않고 계산만 했다. 구독 ID와 리소스 이름은 뺐다.
+
+첫 배포(이미지 없음): Succeeded, 리소스 25개, 진단 메시지 0개
+  Create   1  Microsoft.App/managedEnvironments
+  Create   2  Microsoft.Authorization/roleAssignments
+  Create   1  Microsoft.ContainerRegistry/registries
+  Create   1  Microsoft.DBforPostgreSQL/flexibleServers
+  Create   1  Microsoft.DBforPostgreSQL/flexibleServers/configurations
+  Create   1  Microsoft.DBforPostgreSQL/flexibleServers/databases
+  Create   1  Microsoft.Insights/actionGroups
+  Create   1  Microsoft.Insights/diagnosticSettings
+  Create   1  Microsoft.KeyVault/vaults
+  Create   4  Microsoft.KeyVault/vaults/secrets
+  Create   1  Microsoft.ManagedIdentity/userAssignedIdentities
+  Create   1  Microsoft.Network/networkSecurityGroups
+  Create   2  Microsoft.Network/privateDnsZones
+  Create   2  Microsoft.Network/privateDnsZones/virtualNetworkLinks
+  Create   1  Microsoft.Network/privateEndpoints
+  Create   1  Microsoft.Network/privateEndpoints/privateDnsZoneGroups
+  Create   1  Microsoft.Network/virtualNetworks
+  Create   1  Microsoft.OperationalInsights/workspaces
+  Create   1  Microsoft.Resources/resourceGroups
+
+이미지를 올린 뒤: Succeeded, 리소스 31개, 진단 메시지 0개
+  Create   2  Microsoft.App/containerApps
+  Create   1  Microsoft.App/jobs
+  Create   1  Microsoft.App/managedEnvironments
+  Create   2  Microsoft.Authorization/roleAssignments
+  Create   1  Microsoft.ContainerRegistry/registries
+  Create   1  Microsoft.DBforPostgreSQL/flexibleServers
+  Create   1  Microsoft.DBforPostgreSQL/flexibleServers/configurations
+  Create   1  Microsoft.DBforPostgreSQL/flexibleServers/databases
+  Create   1  Microsoft.Insights/actionGroups
+  Create   1  Microsoft.Insights/diagnosticSettings
+  Create   3  Microsoft.Insights/metricAlerts
+  Create   1  Microsoft.KeyVault/vaults
+  Create   4  Microsoft.KeyVault/vaults/secrets
+  Create   1  Microsoft.ManagedIdentity/userAssignedIdentities
+  Create   1  Microsoft.Network/networkSecurityGroups
+  Create   2  Microsoft.Network/privateDnsZones
+  Create   2  Microsoft.Network/privateDnsZones/virtualNetworkLinks
+  Create   1  Microsoft.Network/privateEndpoints
+  Create   1  Microsoft.Network/privateEndpoints/privateDnsZoneGroups
+  Create   1  Microsoft.Network/virtualNetworks
+  Create   1  Microsoft.OperationalInsights/workspaces
+  Create   1  Microsoft.Resources/resourceGroups

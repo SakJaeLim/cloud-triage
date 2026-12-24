@@ -1,0 +1,17 @@
+이미지 취약점 검사  trivy 0.77.0, 심각도 HIGH와 CRITICAL
+
+분리하기 전 2026-12-24 01:13 KST. kubectl 1.36.1이 기본 이미지에 들어 있을 때
+  운영체제 패키지(Debian 13.8)  HIGH 53건, 수정판 있음 0건
+  usr/local/bin/kubectl         HIGH 34건, 수정판 있음 34건 (Go 표준 라이브러리 24, golang.org/x/net 8, golang.org/x/text 2)
+
+분리한 뒤 2026-12-24 04:44 KST
+$ docker build -t cloud-triage:ci .
+$ trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 cloud-triage:ci
+  수정판이 있는 취약점 0건, 종료 코드 0
+$ trivy image --scanners vuln --severity HIGH,CRITICAL cloud-triage:ci
+  운영체제 패키지(Debian 13.8)  HIGH 53건, 수정판 있음 0건
+
+$ docker build --target kube -t cloud-triage:kube .
+$ trivy image --scanners vuln --severity HIGH,CRITICAL cloud-triage:kube
+  운영체제 패키지(Debian 13.8)  HIGH 53건, 수정판 있음 0건
+  usr/local/bin/kubectl 1.37.4  HIGH 5건, 수정판 있음 5건

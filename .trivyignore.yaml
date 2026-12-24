@@ -1,0 +1,8 @@
+# 검토하고 받아들인 항목. 이유가 없으면 추가하지 않는다
+misconfigurations:
+  - id: KSV-0056
+    paths: ["infra/k8s/base/rbac.yaml"]
+    statement: >-
+      승인된 조치(restore_selector)가 Service의 selector를 되돌리려면 patch 권한이 필요하다.
+      대상은 resourceNames로 api 하나만 허용하고, 생성과 삭제는 허용하지 않는다.
+      트래픽을 다른 파드로 돌릴 수 있는 권한이므로 조치 계정에만 주고 승인과 감사 로그를 거친다.

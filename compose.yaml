@@ -1,0 +1,65 @@
+# 서버 한 대에 도우미와 저장소를 실행한다. 사용법: .env.example을 .env로 복사해 값을 채우고 docker compose up --build -d
+# 점검 대상은 여기서 만들지 않는다. 이미 있는 서비스의 주소를 카탈로그에 등록한다
+name: cloud-triage
+
+x-app: &app
+  build: .
+  image: cloud-triage:local
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-store-dsn: &store-dsn
+  TRIAGE_DSN_APP: postgresql://triage_app:${STORE_APP_PASSWORD:?.env를 확인하세요}@store:5432/triage
+  TRIAGE_DSN_STATS: postgresql://triage_stats:${STORE_STATS_PASSWORD:?.env를 확인하세요}@store:5432/triage
+
+services:
+  store:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: triage_owner
+      POSTGRES_PASSWORD: ${STORE_OWNER_PASSWORD:?.env를 확인하세요}
+      POSTGRES_DB: triage
+    volumes: [store:/var/lib/postgresql]
+    networks: [inner]
+    healthcheck: { test: [CMD-SHELL, pg_isready -U triage_owner -d triage], interval: 2s, timeout: 3s, retries: 30 }
+    restart: unless-stopped
+
+  setup: # 스키마, 역할, 사례 카드를 준비하고 끝난다. 관리자 비밀번호는 여기에만 전달한다
+    <<: *app
+    command: [python, db/setup.py]
+    environment:
+      <<: *store-dsn
+      STORE_DSN_ADMIN: postgresql://triage_owner:${STORE_OWNER_PASSWORD}@store:5432/triage
+    networks: [inner]
+    depends_on: { store: { condition: service_healthy } }
+
+  app:
+    <<: *app
+    environment:
+      <<: *store-dsn
+      TRIAGE_DSN_PROBE: ${TRIAGE_DSN_PROBE:?.env를 확인하세요}
+      TRIAGE_DSN_RUNNER: ${TRIAGE_DSN_RUNNER:?.env를 확인하세요}
+      TRIAGE_APPROVERS: ${TRIAGE_APPROVERS:-}
+      TRIAGE_CATALOG: ${TRIAGE_CATALOG:-/app/catalog.yaml}
+      TRIAGE_WEBHOOK: ${TRIAGE_WEBHOOK:-}
+      TRIAGE_MODEL: ${TRIAGE_MODEL:-hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    ports: ["127.0.0.1:8090:8090"] # 다른 컴퓨터에서 접속하려면 앞단에 TLS와 로그인을 둔다
+    networks: [inner, outer]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: { setup: { condition: service_completed_successfully } }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8090/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+networks:
+  inner: { internal: true } # 저장소는 외부와 통신하지 않는다
+  outer: {}
+
+volumes:
+  store: {}

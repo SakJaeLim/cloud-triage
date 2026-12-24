@@ -1,0 +1,7 @@
+# 주문 API를 쿠버네티스에 배포했을 때 카탈로그에 추가하는 값(lab/kube.py). manifest는 실습 환경을 만들 때 infra/k8s에서 생성한 파일이다
+api:
+  namespace: shop
+  deployment: api
+  service: api
+  memory_max: 192Mi
+  manifest: .runtime-k8s/known-service.yaml

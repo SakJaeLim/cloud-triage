@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.runtime*/**)", "Edit(./.runtime*/**)", "Edit(./db/cards.lock.json)"],
+    "ask": ["Bash(git push *)"],
+    "allow": ["Bash(.venv/bin/python -m pytest *)", "Bash(.venv/bin/ruff *)", "Bash(npm test *)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "bash", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.sh"], "onFailure": "block" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "bash", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/after_edit.sh"] }]
+      }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "bash", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/before_stop.sh"] }] }
+    ]
+  }
+}

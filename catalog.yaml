@@ -1,0 +1,35 @@
+# 점검 대상 카탈로그. 여기에 없는 이름은 점검도 조치도 하지 않는다.
+# 여기 적힌 값이 기준값이다. 호출하는 쪽이 실제로 쓰는 값(.runtime/wiring.json)과 비교해 다른 곳을 찾는다.
+entry: edge
+services:
+  edge:
+    kind: gateway
+    title: 게이트웨이(리버스 프록시)
+    aliases: [게이트웨이, gateway, 입구, 프록시, 화면, 사이트, 홈페이지, 브라우저]
+    host: localhost
+    port: 18080
+    timeout_ms: 2000
+    health: /healthz
+    paths: [/orders, /report]
+    allowed_origin: http://127.0.0.1:5173
+    depends_on: [api]
+  api:
+    kind: http
+    title: 주문 API
+    aliases: [주문, 매출, 보고서]
+    host: localhost
+    port: 18081
+    health: /healthz
+    paths: [/orders, /report]
+    allowed_origin: http://127.0.0.1:5173
+    depends_on: [db]
+  db:
+    kind: postgres
+    title: 주문 데이터베이스
+    aliases: [데이터베이스, 디비, postgres, database]
+    host: localhost
+    port: 15432
+    database: shop
+    user: shop_api
+    owner: shop_owner
+    depends_on: []

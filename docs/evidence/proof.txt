@@ -1,0 +1,14 @@
+검사 결과 2026-12-24 02:43 KST
+
+PASS    0.1초  Python 정적 검사(ruff)
+PASS    0.3초  사례 카드 형식과 승인 목록  승인 목록과 일치: 61 장
+PASS    2.9초  단위 테스트  133 passed, 53 deselected
+PASS    2.7초  화면 테스트와 빌드  Tests 10 passed
+PASS   27.4초  수용 테스트 R06  12 passed, 174 deselected
+PASS   39.3초  수용 테스트 R01~R05, R07~R12  25 passed, 161 deselected
+PASS    3.7초  Bicep 린트
+PASS    0.4초  쿠버네티스 매니페스트 생성
+PASS    1.9초  시크릿과 취약점 검사(trivy)
+PASS    0.1초  품질 기준(평가 결과)
+
+통과 10 / 전체 10

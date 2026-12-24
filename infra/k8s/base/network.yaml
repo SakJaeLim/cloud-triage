@@ -1,0 +1,24 @@
+# 조치 'Service selector를 선언 값으로 되돌리기'가 다시 적용하는 매니페스트다
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels: { app.kubernetes.io/instance: api, app.kubernetes.io/part-of: shop }
+spec:
+  selector: { app: api }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api
+  labels: { app.kubernetes.io/instance: api, app.kubernetes.io/part-of: shop }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: api }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{ protocol: TCP, port: 8081 }]
+  egress: # DNS와 데이터베이스 외의 아웃바운드는 막는다
+    - ports: [{ protocol: UDP, port: 53 }, { protocol: TCP, port: 53 }]
+    - ports: [{ protocol: TCP, port: 5432 }]

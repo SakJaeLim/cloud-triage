@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels: { app.kubernetes.io/name: shop-api, app.kubernetes.io/instance: api, app.kubernetes.io/part-of: shop }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 120
+  strategy: # 새 파드가 Ready가 되기 전에는 이전 파드를 내리지 않는다
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app.kubernetes.io/instance: api }
+  template:
+    metadata:
+      labels: { app: api, app.kubernetes.io/name: shop-api, app.kubernetes.io/instance: api, app.kubernetes.io/part-of: shop }
+    spec:
+      automountServiceAccountToken: false # 앱은 쿠버네티스 API를 호출하지 않는다
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: api
+          image: localhost/shop-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8081 }]
+          env: [{ name: TRIAGE_RUNTIME, value: /etc/shop }]
+          volumeMounts: [{ name: shop, mountPath: /etc/shop, readOnly: true }]
+          startupProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 1, failureThreshold: 40 }
+          readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 2, failureThreshold: 2 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10, failureThreshold: 3 }
+          lifecycle: { preStop: { sleep: { seconds: 2 } } } # 엔드포인트에서 빠지는 동안 처리 중인 요청을 끝낸다
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 192Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+      volumes:
+        - name: shop
+          projected:
+            defaultMode: 0440
+            sources:
+              - configMap: { name: shop-wiring }
+              - secret: { name: shop-db, items: [{ key: db.txt, path: secrets/db.txt }] }

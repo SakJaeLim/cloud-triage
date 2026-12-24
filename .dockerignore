@@ -1,0 +1,10 @@
+*
+!triage/**
+!db/**
+!web/**
+!catalog.yaml
+!pyproject.toml
+!uv.lock
+**/__pycache__
+web/node_modules
+web/dist

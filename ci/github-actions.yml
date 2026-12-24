@@ -1,0 +1,79 @@
+# GitHub Actions 구성. .github/workflows/ci.yml로 옮기면 실행된다. 아직 GitHub에서 실행하지 않았다
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: true, python-version: "3.12" }
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run python db/cards_check.py && uv run python db/load_cards.py --check
+      - run: uv run pytest -q -m "not lab and not kube"
+      - run: uv run python -m eval.gate # 커밋된 평가 결과가 목표에 못 미치면 멈춘다
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  acceptance: # 데이터베이스 둘과 서비스 둘을 실제로 실행하고 장애를 주입한다. 언어 모델은 없는 상태로 테스트한다
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { pick: [r06, not r06] } }
+    env: { PG_BIN: /usr/lib/postgresql/18/bin, FASTEMBED_CACHE: "${{ github.workspace }}/.models" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: true, python-version: "3.12" }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: .models, key: multilingual-e5-small-quantized }
+      - name: PostgreSQL 18과 pgvector 설치
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-18 postgresql-18-pgvector
+      - run: uv sync --locked
+      - run: uv run python -m lab.ctl up
+      - run: uv run pytest -q -m lab -k "${{ matrix.pick }}"
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t cloud-triage:${{ github.sha }} .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: { image-ref: "cloud-triage:${{ github.sha }}", severity: "HIGH,CRITICAL", ignore-unfixed: true, exit-code: "1" }
+
+  infra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: az bicep install && az bicep lint --file infra/azure/main.bicep
+      - run: kubectl kustomize infra/k8s/lab > /dev/null
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: { scan-type: fs, scanners: "secret,vuln,misconfig", severity: "HIGH,CRITICAL", exit-code: "1" }
+        env: { TRIVY_IGNOREFILE: .trivyignore.yaml }
+
+  proof: # 브랜치 보호 규칙에는 이 작업 하나만 필수로 등록한다
+    needs: [unit, web, acceptance, image, infra]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success"

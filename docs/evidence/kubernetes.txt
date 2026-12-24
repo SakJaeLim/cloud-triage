@@ -1,0 +1,38 @@
+쿠버네티스 실습 확인 2026-12-24 02:46 KST
+
+$ python -m pytest -m kube
+............
+image_pull: 진단 2.3초, 직전 배포로 롤백하기, 재점검까지 2.4초, 요청 79건 중 실패 0건
+.
+oom_killed: 진단 1.3초, 메모리 제한 올리기, 재점검까지 5.7초, 요청 135건 중 실패 0건
+.
+pod_not_ready: 진단 1.4초, 직전 배포로 롤백하기, 재점검까지 5.7초, 요청 299건 중 실패 0건
+.
+selector_mismatch: 진단 0.1초, Service selector를 선언 값으로 되돌리기, 재점검까지 2.4초, 요청 23건 중 실패 1건
+.
+16 passed, 170 deselected in 50.41s
+
+$ kubectl auth can-i --list  (점검 계정, 네임스페이스 shop)
+Resources                                       Non-Resource URLs                      Resource Names   Verbs
+clustertrustbundles.certificates.k8s.io         []                                     []               [get list watch]
+events                                          []                                     []               [get list]
+pods                                            []                                     []               [get list]
+services                                        []                                     []               [get list]
+endpointslices.discovery.k8s.io                 []                                     []               [get list]
+
+$ kubectl auth can-i --list  (조치 계정)
+Resources                                       Non-Resource URLs                      Resource Names   Verbs
+clustertrustbundles.certificates.k8s.io         []                                     []               [get list watch]
+replicasets.apps                                []                                     []               [get list]
+services                                        []                                     [api]            [get patch]
+deployments.apps                                []                                     [api]            [get patch]
+
+아웃바운드 제한(NetworkPolicy). 파드 안에서 연결을 시도한 결과
+  데이터베이스 15632: 연결됨
+  인터넷 443: 차단됨(TimeoutError)
+  쿠버네티스 API 443: 차단됨(TimeoutError)
+
+파드 보안 기준(enforce): restricted
+
+루트로 실행하는 파드를 만들려고 했을 때
+Error from server (Forbidden): pods "x" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "x" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (

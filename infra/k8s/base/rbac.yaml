@@ -1,0 +1,38 @@
+# 진단 도우미가 쓰는 계정 둘. 점검 계정은 읽기만, 조치 계정은 지정한 리소스의 patch만 할 수 있다.
+# 둘 다 Secret을 읽을 수 없고, 리소스를 만들거나 삭제할 수 없다
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: triage-probe }
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: triage-runner }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: triage-probe }
+rules:
+  - { apiGroups: [""], resources: [pods, services, events], verbs: [get, list] }
+  - { apiGroups: [discovery.k8s.io], resources: [endpointslices], verbs: [get, list] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: triage-runner }
+rules:
+  - { apiGroups: [apps], resources: [deployments], resourceNames: [api], verbs: [get, patch] }
+  - { apiGroups: [apps], resources: [replicasets], verbs: [get, list] } # 직전 배포를 찾을 때 쓴다
+  - { apiGroups: [""], resources: [services], resourceNames: [api], verbs: [get, patch] } # selector를 되돌릴 때 쓴다(.trivyignore.yaml에 사유 기록)
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: triage-probe }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: triage-probe }
+subjects: [{ kind: ServiceAccount, name: triage-probe }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: triage-runner }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: triage-runner }
+subjects: [{ kind: ServiceAccount, name: triage-runner }]

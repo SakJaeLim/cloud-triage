@@ -1,0 +1,7 @@
+컨테이너 실행 확인 2026-12-24 02:49 KST
+
+이미지 크기 826MB, 사용자 10001, 쓰기 가능한 루트 False, 실습 코드 포함 False
+/readyz {"db": true, "model": "closed", "cards": 61}
+PASS  db_slow_no_index: 진단 5660ms, AI 설명, 조건 열에 인덱스 만들기, 재점검까지 4.0초
+PASS  db_lock_wait: 진단 7086ms, AI 설명, 잠금을 잡은 세션 종료하기, 재점검까지 2.4초
+감사 로그 {"lines": 16, "ok": true, "broken": null}

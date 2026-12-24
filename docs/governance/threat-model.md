@@ -27,9 +27,9 @@
 ## 통제가 실행되는 위치
 | 게이트 | 위치 | 걸리면 |
 |---|---|---|
-| 요구사항 | `docs/01_requirements.md`와 `tests/` 일대일 연결 | 테스트 실패로 병합 불가 |
+| 요구사항 | `docs/01_requirements.md`와 `tests/` 일대일 연결 | 테스트 실패 |
 | AI 리뷰 | 코딩 에이전트 훅(`.claude/hooks`) | 종료 코드 2로 명령 차단 |
-| 보안 | CI의 trivy, 시크릿 검사 | HIGH 이상이면 실패 |
+| 보안 | `scripts/proof.py`의 trivy(취약점, 시크릿, 설정 오류) | HIGH 이상이면 실패 |
 | 품질 | `eval/gate.py` | 목표 미달이면 실패 |
 | 관측 | `/readyz`, Azure Monitor 경고 | 트래픽 제외, 담당자 메일 |
 | 에이전트 권한 | 데이터베이스 역할 4개, 쿠버네티스 계정 2개 | 데이터베이스와 클러스터가 거부 |

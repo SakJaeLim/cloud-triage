@@ -125,4 +125,4 @@ AI 설명은 10%에만 붙었습니다. 나머지는 규칙이 만든 설명이�
 - 서버리스 GPU는 한국 중부에서 제공하지 않습니다. 모델을 CPU로 실행했을 때의 응답 시간은 Azure에서 측정하지 않았습니다.
 - 모델 클라이언트는 Ollama의 `/api/chat` 형식만 지원합니다. Azure OpenAI를 쓰려면 연결 코드를 추가해야 합니다.
 - 호출하는 쪽의 실제 설정은 실습 환경의 `wiring.json`에서 읽습니다. 실제 환경에서는 App Configuration이나 배포 도구에서 읽는 코드가 필요합니다. 없으면 카탈로그 값으로 점검하고, 설정을 되돌리는 조치는 제안하지 않습니다.
-- CI를 GitHub에서 실행한 적은 없습니다. 구성 파일은 `ci/github-actions.yml`에 있고, `.github/workflows/ci.yml`로 옮기면 실행됩니다. 같은 작업을 우분투 24.04 컨테이너에서 실행해 단위, 화면, 수용 테스트와 이미지 취약점 검사가 통과했습니다([실행 결과](evidence/linux.txt)).
+- CI를 GitHub에서 실행한 적은 없습니다. 구성 파일은 `ci/github-actions.yml`에 있고, `.github/workflows/ci.yml`로 옮기면 실행됩니다. 대신 같은 명령을 리눅스 컨테이너에서 실행해 단위, 화면, 수용 테스트와 이미지 취약점 검사가 통과했습니다([실행 결과](evidence/linux.txt)). `infra` 작업은 맥에서 `scripts/proof.py`로 실행했습니다.

@@ -29,7 +29,7 @@
 | 같은 점검은 한 번만 실행하고 모델 호출은 두 건으로 제한 | [ADR 009](docs/adr/009-share-probes.md) |
 
 ## 시연
-[시연 영상](docs/demo.mp4)(3분 34초, 자막): 게이트웨이 타임아웃, 인덱스 누락, 쿠버네티스 selector 불일치를 진단하고 복구합니다. 틀린 토큰의 거절, 통하지 않는 조치의 롤백, 모델이 꺼졌을 때의 동작도 나옵니다.
+[시연 영상 내려받기](https://github.com/SakJaeLim/cloud-triage/raw/main/docs/demo.mp4)(3분 34초, 자막, 8.7MB): 게이트웨이 타임아웃, 인덱스 누락, 쿠버네티스 selector 불일치를 진단하고 복구합니다. 틀린 토큰의 거절, 통하지 않는 조치의 롤백, 모델이 꺼졌을 때의 동작도 나옵니다.
 
 ## 측정한 결과
 | | 전 | 후 |
@@ -58,6 +58,8 @@ python -m lab.faults inject gateway_timeout_short   # 장애 하나 주입
 python scripts/proof.py     # 정적 검사, 테스트, Bicep, 취약점, 품질 기준. 하나라도 실패하면 종료 코드 1
 ```
 마지막 실행 결과는 [docs/evidence/proof.txt](docs/evidence/proof.txt)입니다.
+
+GitHub Actions 구성은 [ci/github-actions.yml](ci/github-actions.yml)에 있고, 아직 GitHub에서 실행하지 않았습니다. 테스트와 이미지 검사를 리눅스 컨테이너에서 실행한 결과는 [docs/evidence/linux.txt](docs/evidence/linux.txt)입니다.
 
 ## 문서
 | 내용 | 위치 |

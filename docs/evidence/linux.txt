@@ -1,6 +1,7 @@
 리눅스 실행 확인 2026-12-24 04:43 KST
 
-CI 구성 파일(ci/github-actions.yml)의 작업을 우분투 24.04 컨테이너(aarch64)에서 같은 명령으로 실행했다. 저장소에 올라갈 파일만 복사했고 언어 모델은 없는 상태다.
+CI 구성 파일(ci/github-actions.yml)의 unit과 acceptance 작업을 우분투 24.04 컨테이너(aarch64)에서 같은 명령으로 실행했다. 저장소에 올라갈 파일만 복사했고 언어 모델은 없는 상태다.
+web 작업은 node:22-slim 컨테이너, image 작업은 Docker Desktop, infra 작업은 맥에서 scripts/proof.py로 실행했다.
 GitHub의 러너는 x64이다. 이 파일은 GitHub에서 실행한 결과가 아니다.
 
 $ postgres --version
